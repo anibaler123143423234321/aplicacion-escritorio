@@ -19,7 +19,10 @@ jobs:
           persist-credentials: false
 
       - name: Compilar la solución
-        run: dotnet build Almacen.sln -c Release
+        run: |
+          dotnet build Almacen.sln -c Release
+          if ($LASTEXITCODE -ne 0) { throw 'Falló la compilación' }
+          Copy-Item ./sql ./src/Almacen.Escritorio/bin/Release/net48/sql -Recurse
 
       - name: Iniciar SQL Server LocalDB
         shell: pwsh
@@ -30,7 +33,7 @@ jobs:
       - name: Probar las reglas y el CRUD en AlmacenCristianPruebas
         run: ./pruebas/Almacen.Pruebas/bin/Release/net48/Almacen.Pruebas.exe --sql
 
-      - name: Comprobar el arranque de Windows Forms y el inventario inicial
+      - name: Verificar la configuración de SQLEXPRESS y abrir el formulario con la base de pruebas
         shell: powershell
         run: ./pruebas/VerificarInicio.ps1
 
@@ -42,4 +45,5 @@ jobs:
             src/Almacen.Escritorio/bin/Release/net48/*.exe
             src/Almacen.Escritorio/bin/Release/net48/*.exe.config
             src/Almacen.Escritorio/bin/Release/net48/*.dll
+            src/Almacen.Escritorio/bin/Release/net48/sql/*.sql
           if-no-files-found: error

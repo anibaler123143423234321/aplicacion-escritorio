@@ -1,8 +1,25 @@
-﻿# Prueba de arranque para un equipo Windows de CI con LocalDB recién instalado.
+﻿# La prueba se ejecuta con la base de integración creada por Almacen.Pruebas --sql.
+# Usamos una copia para que el paquete descargable conserve su conexión a SQLEXPRESS.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
-$ruta = Join-Path $PSScriptRoot '../src/Almacen.Escritorio/bin/Release/net48/Almacen.Escritorio.exe'
+$origen = Join-Path $PSScriptRoot '../src/Almacen.Escritorio/bin/Release/net48'
+$temporal = Join-Path ([IO.Path]::GetTempPath()) ('Almacen-' + [Guid]::NewGuid().ToString('N'))
+Copy-Item -LiteralPath $origen -Destination $temporal -Recurse
+$ruta = Join-Path $temporal 'Almacen.Escritorio.exe'
+$archivo = "$ruta.config"
+[xml]$config = Get-Content -LiteralPath $archivo -Raw
+$entrada = $config.configuration.connectionStrings.add | Where-Object { $_.name -eq 'Almacen' }
+$preparar = $config.configuration.appSettings.add | Where-Object { $_.key -eq 'PrepararLocalDB' }
+$cadena = [System.Data.SqlClient.SqlConnectionStringBuilder]::new($entrada.connectionString)
+if ($cadena['Data Source'] -ne '.\SQLEXPRESS' -or $cadena['Initial Catalog'] -ne 'AlmacenCristian' -or
+    -not $cadena['Integrated Security'] -or $preparar.value -ne 'false') {
+    throw 'El paquete debe usar SQLEXPRESS, autenticación de Windows y la base ya instalada.'
+}
+$cadena['Data Source'] = '(localdb)\MSSQLLocalDB'
+$cadena['Initial Catalog'] = 'AlmacenCristianPruebas'
+$entrada.connectionString = $cadena.ToString()
+$config.Save($archivo)
 $app = Start-Process -FilePath $ruta -PassThru
 $limite = (Get-Date).AddSeconds(60)
 try {
@@ -31,4 +48,5 @@ try {
         if (-not $app.WaitForExit(4000)) { $app.Kill() }
     }
     $app.Dispose()
+    Remove-Item -LiteralPath $temporal -Recurse -Force
 }

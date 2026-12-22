@@ -4,17 +4,25 @@ Aplicación de escritorio en **Visual Basic .NET, Windows Forms y SQL Server**. 
 
 El proyecto corresponde al temario de Cristian Primo Velásquez. La [guía para la exposición](docs/Exposicion.md) relaciona cada punto con el código e incluye una demostración paso a paso.
 
-## Ejecutar en Windows
+## Ejecutar en Windows con SQL Server Express
 
-1. En **Visual Studio Installer**, instala Visual Studio 2022 con **Desarrollo de escritorio de .NET**, el SDK y el paquete de destino de **.NET Framework 4.8**, y **SQL Server Express LocalDB**. Puedes agregar LocalDB desde *Componentes individuales*.
-2. Clona el repositorio o descarga el ZIP del código y extráelo. Abre [Almacen.sln](Almacen.sln) en Visual Studio.
-3. Si se solicita un proyecto de inicio, elige **Almacen.Escritorio**. Pulsa **F5**.
+La conexión predeterminada usa **`.\SQLEXPRESS`**, la base **`AlmacenCristian`** y **autenticación de Windows**. Para ejecutar la aplicación en esta instancia no necesitas LocalDB.
 
-La primera ejecución crea la base `AlmacenCristian` en `(localdb)\MSSQLLocalDB` mediante autenticación de Windows. Los dos scripts SQL vienen incluidos en la DLL de datos. No hace falta copiarlos ni introducir una contraseña.
+1. Abre SQL Server Management Studio (SSMS) y conéctate a `.\SQLEXPRESS` con autenticación de Windows.
+2. Si ya tienes la base con la tabla `dbo.Productos`, continúa en el paso 4. Para una instalación nueva, ejecuta [01_CrearBase.sql](sql/01_CrearBase.sql) en `master`.
+3. Abre [02_Productos.sql](sql/02_Productos.sql). En **esa misma ventana**, selecciona **AlmacenCristian** en la lista de bases de datos y ejecuta todo el script. También puedes ejecutar primero `USE [AlmacenCristian];` en esa ventana. Los datos de ejemplo se insertan solo al crear la tabla.
+4. Comprueba el acceso con la misma cuenta de Windows que usas en Visual Studio.
 
-Con los datos iniciales verás **8 productos**, **99 unidades**, **3 productos por reponer** y **S/ 4,365.30** en existencias. Las siguientes ejecuciones conservan los cambios, incluso si eliminas todos los productos.
+```sql
+SELECT @@SERVERNAME AS Servidor, COUNT(*) AS Productos
+FROM [AlmacenCristian].[dbo].[Productos];
+```
 
-> La aplicación requiere Windows. Si ya tienes los archivos compilados, extrae toda la carpeta y abre `Almacen.Escritorio.exe` junto con sus DLL y su archivo `.exe.config`. Para esta opción basta con .NET Framework 4.8 y SQL Server Express LocalDB.
+5. En Visual Studio 2022 con **Desarrollo de escritorio de .NET** y el paquete de destino de **.NET Framework 4.8**, abre [Almacen.sln](Almacen.sln). Establece **Almacen.Escritorio** como proyecto de inicio y pulsa **F5**.
+
+Con los datos iniciales verás **8 productos**, **99 unidades**, **3 productos por reponer** y **S/ 4,365.30** en existencias.
+
+> Si descargaste el paquete compilado, extrae toda la carpeta, prepara la base con los scripts de `sql` y abre `Almacen.Escritorio.exe`. Conserva las DLL y el archivo `.exe.config` junto al ejecutable. Necesitas Windows y .NET Framework 4.8.
 
 ## Usar el inventario
 
@@ -49,22 +57,17 @@ flowchart LR
 | [Almacen.Entidades](src/Almacen.Entidades) | Clase `Producto` con propiedades de solo lectura. |
 | [Almacen.Pruebas](pruebas/Almacen.Pruebas) | Comprobaciones de las reglas de negocio y pruebas de integración. |
 
-## Usar SQL Server Express u otra instancia
+## Cambiar de instancia o actualizar una copia anterior
 
-Con la configuración predeterminada de LocalDB puedes omitir este apartado. Para otro servidor, abre SQL Server Management Studio con una cuenta autorizada y sigue estos pasos.
+Detén la depuración con **Shift + F5**. Edita [App.config](src/Almacen.Escritorio/App.config) en **Almacen.Escritorio**, guarda y vuelve a compilar. Si usas el ejecutable, edita `Almacen.Escritorio.exe.config` y reinicia la aplicación.
 
-1. Ejecuta [01_CrearBase.sql](sql/01_CrearBase.sql) en `master`.
-2. Selecciona **AlmacenCristian** en la lista de bases y ejecuta [02_Productos.sql](sql/02_Productos.sql).
-3. En [App.config](src/Almacen.Escritorio/App.config), cambia `PrepararLocalDB` a `false` y reemplaza el servidor de la cadena `Almacen`. Para una instancia local llamada SQLEXPRESS puedes usar lo siguiente.
+| Servidor | `Data Source` | `PrepararLocalDB` |
+| --- | --- | --- |
+| SQL Server Express local con la base instalada | `.\SQLEXPRESS` | `false` |
+| Otra instancia con la base instalada | El mismo nombre que usas en SSMS | `false` |
+| SQL Server Express LocalDB con creación automática | `(localdb)\MSSQLLocalDB` | `true` |
 
-```xml
-<add name="Almacen" providerName="System.Data.SqlClient"
-     connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=AlmacenCristian;Integrated Security=True;Pooling=True;Max Pool Size=30;Connect Timeout=15" />
-```
-
-4. Concede a la cuenta de Windows de la aplicación permisos de lectura, inserción, actualización y eliminación sobre `dbo.Productos`. Recompila el proyecto. Si utilizas la versión compilada, realiza los cambios en `Almacen.Escritorio.exe.config`.
-
-Mantén las credenciales fuera del repositorio. Los scripts conservan la tabla existente y solo insertan los ejemplos al crearla.
+Conserva `Initial Catalog=AlmacenCristian` e `Integrated Security=True`. La cuenta de Windows necesita leer, insertar, actualizar y eliminar en `dbo.Productos`. Cada instancia mantiene sus propios datos. Cambiar el servidor no traslada una base de datos a otra instancia.
 
 ## Compilar y probar desde PowerShell
 
@@ -82,11 +85,13 @@ sqllocaldb start MSSQLLocalDB
 .\pruebas\Almacen.Pruebas\bin\Release\net48\Almacen.Pruebas.exe --sql
 ```
 
-El [flujo de GitHub Actions](.github/workflows/windows.yml) compila en Windows, ejecuta las pruebas y comprueba el arranque del formulario. Después de una ejecución correcta, el paquete **Almacen-Windows** queda disponible en la sección *Artifacts* de esa ejecución.
+El [flujo de GitHub Actions](.github/workflows/windows.yml) compila en Windows, verifica que el paquete apunte a `.\SQLEXPRESS` y prueba el formulario en una copia conectada a la base de integración de LocalDB. Después de una ejecución correcta, el paquete **Almacen-Windows** queda disponible en la sección *Artifacts* de esa ejecución.
 
 ## Problemas frecuentes
 
 - **No aparece el formulario al pulsar F5.** Haz clic derecho en `Almacen.Escritorio` y selecciona *Establecer como proyecto de inicio*.
-- **No se encuentra la instancia.** Ejecuta `sqllocaldb info`. Si falta el comando, instala LocalDB. Si la instancia está detenida, ejecuta `sqllocaldb start MSSQLLocalDB` y pulsa **Actualizar**.
+- **Error 52 de LocalDB al usar SQLEXPRESS.** Comprueba que `PrepararLocalDB` esté en `false` y que la cadena `Almacen` use `Data Source=.\SQLEXPRESS`. Recompila y revisa el archivo `.exe.config` junto al programa que estás ejecutando.
+- **No se encuentra la instancia.** Verifica que el servicio `SQL Server (SQLEXPRESS)` esté iniciado y prueba la conexión desde SSMS con la misma cuenta de Windows.
+- **Falta la base o la tabla.** Revisa el nombre del servidor y ejecuta en SSMS la consulta del paso 4. Si la base aún no existe o no tiene la tabla, sigue los pasos 2 y 3.
 - **Faltan las referencias de .NET Framework 4.8.** Instala el paquete de destino desde Visual Studio Installer y vuelve a abrir la solución.
 - **El producto cambió desde otra ventana.** Cierra el editor, pulsa **Actualizar** y revisa el registro antes de volver a modificarlo.

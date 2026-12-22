@@ -38,7 +38,7 @@ Abre [ProductoRepositorio.vb](../src/Almacen.Datos/ProductoRepositorio.vb). Los 
 | --- | --- | --- | ---: | ---: | ---: |
 | demo-01 | Cable de carga | Conectividad | 25.50 | 2 | 3 |
 
-Para verificar los cambios desde SQL Server Management Studio, conecta a `(localdb)\MSSQLLocalDB` con autenticación de Windows y ejecuta esta consulta antes y después de editar.
+Para verificar los cambios desde SQL Server Management Studio, conecta a `.\SQLEXPRESS` con autenticación de Windows y ejecuta esta consulta antes y después de editar.
 
 ```sql
 USE [AlmacenCristian];
