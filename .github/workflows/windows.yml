@@ -1,0 +1,45 @@
+name: Inventario en Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inventario:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Compilar la solución
+        run: dotnet build Almacen.sln -c Release
+
+      - name: Iniciar SQL Server LocalDB
+        shell: pwsh
+        run: |
+          sqllocaldb start MSSQLLocalDB
+          if ($LASTEXITCODE -ne 0) { throw 'No se pudo iniciar LocalDB' }
+
+      - name: Probar las reglas y el CRUD en AlmacenCristianPruebas
+        run: ./pruebas/Almacen.Pruebas/bin/Release/net48/Almacen.Pruebas.exe --sql
+
+      - name: Comprobar el arranque de Windows Forms y el inventario inicial
+        shell: powershell
+        run: ./pruebas/VerificarInicio.ps1
+
+      - name: Guardar la aplicación compilada
+        uses: actions/upload-artifact@v4
+        with:
+          name: Almacen-Windows
+          path: |
+            src/Almacen.Escritorio/bin/Release/net48/*.exe
+            src/Almacen.Escritorio/bin/Release/net48/*.exe.config
+            src/Almacen.Escritorio/bin/Release/net48/*.dll
+          if-no-files-found: error

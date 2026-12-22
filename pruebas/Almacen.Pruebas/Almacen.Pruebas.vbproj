@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Almacen.Pruebas</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <StartupObject>Almacen.Pruebas.Pruebas</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Almacen.Entidades\Almacen.Entidades.vbproj" />
+    <ProjectReference Include="..\..\src\Almacen.Negocio\Almacen.Negocio.vbproj" />
+  </ItemGroup>
+</Project>

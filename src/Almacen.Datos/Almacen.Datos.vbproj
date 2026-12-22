@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Almacen.Datos</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Almacen.Entidades\Almacen.Entidades.vbproj" />
+    <EmbeddedResource Include="..\..\sql\01_CrearBase.sql" LogicalName="CrearBase.sql" />
+    <EmbeddedResource Include="..\..\sql\02_Productos.sql" LogicalName="Productos.sql" />
+  </ItemGroup>
+</Project>

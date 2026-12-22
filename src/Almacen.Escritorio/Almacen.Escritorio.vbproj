@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Almacen.Escritorio</RootNamespace>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <StartupObject>Almacen.Escritorio.Programa</StartupObject>
+    <MyType>WindowsFormsWithCustomSubMain</MyType>
+    <AssemblyName>Almacen.Escritorio</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Configuration" />
+    <ProjectReference Include="..\Almacen.Entidades\Almacen.Entidades.vbproj" />
+    <ProjectReference Include="..\Almacen.Negocio\Almacen.Negocio.vbproj" />
+    <Compile Update="FrmInventario.vb;FrmProducto.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmInventario.Designer.vb;FrmInventario.Estilo.vb">
+      <DependentUpon>FrmInventario.vb</DependentUpon>
+    </Compile>
+    <Compile Update="FrmProducto.Designer.vb">
+      <DependentUpon>FrmProducto.vb</DependentUpon>
+    </Compile>
+  </ItemGroup>
+</Project>

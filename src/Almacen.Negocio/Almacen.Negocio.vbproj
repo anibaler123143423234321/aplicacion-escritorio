@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Almacen.Negocio</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Almacen.Entidades\Almacen.Entidades.vbproj" />
+    <ProjectReference Include="..\Almacen.Datos\Almacen.Datos.vbproj" />
+  </ItemGroup>
+</Project>
