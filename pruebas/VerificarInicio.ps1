@@ -19,6 +19,36 @@ $cadena['Data Source'] = '(localdb)\MSSQLLocalDB'
 $cadena['Initial Catalog'] = 'AlmacenCristianPruebas'
 $entrada.connectionString = $cadena.ToString()
 $config.Save($archivo)
+# Abrir los dos editores con datos de prueba y comprobar la selección por Id.
+Add-Type -AssemblyName System.Windows.Forms
+foreach ($archivoApp in 'Almacen.Entidades.dll','Almacen.Datos.dll','Almacen.Negocio.dll','Almacen.Escritorio.exe') {
+    [void][Reflection.Assembly]::LoadFrom((Join-Path $origen $archivoApp))
+}
+$servicio = [Almacen.Negocio.InventarioServicio]::new($cadena.ToString())
+$producto = $servicio.Obtener(5)
+$editor = [Almacen.Escritorio.FrmProducto]::new($servicio, $producto)
+$catalogo = [Almacen.Escritorio.FrmCategorias]::new($servicio, $producto.CategoriaId, $true)
+try {
+    foreach ($formulario in @($editor, $catalogo)) {
+        $formulario.Show()
+        $fin = (Get-Date).AddSeconds(15)
+        do {
+            [System.Windows.Forms.Application]::DoEvents()
+            Start-Sleep -Milliseconds 30
+        } while (-not $formulario.Enabled -and (Get-Date) -lt $fin)
+        if (-not $formulario.Enabled) { throw 'El formulario no terminó de cargar.' }
+    }
+    $combo = $editor.Controls['cboCategoria']
+    if ($combo.SelectedValue -ne 3 -or $combo.Text -ne 'Conectividad' -or
+        $catalogo.Seleccion.Id -ne 3 -or $combo.Items.Count -ne 4) {
+        throw 'La categoría elegida en los formularios no coincide con la del cable.'
+    }
+    Write-Output 'Producto y catálogo muestran la categoría correcta.'
+} finally {
+    $catalogo.Dispose()
+    $editor.Dispose()
+}
+
 $app = Start-Process -FilePath $ruta -PassThru
 $limite = (Get-Date).AddSeconds(60)
 try {

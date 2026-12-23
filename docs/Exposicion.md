@@ -1,5 +1,11 @@
 # Guía de exposición · Cristian Primo Velásquez
 
+[Temario](Temario.md) · [Glosario](Glosario.md) · [Autoexamen](07-Practica.md)
+
+**Una forma de empezar en voz alta**
+
+> Desarrollé un inventario de escritorio en Visual Basic. Voy a registrar un cable y mostrar cómo llega a SQL Server. El formulario recoge los datos, las reglas comprueban que sean válidos y el repositorio ejecuta la consulta. Cada producto guarda el identificador de su categoría. Así puedo cambiar el nombre de una categoría una sola vez y verlo actualizado en todos sus productos.
+
 El objetivo es mostrar cómo un producto pasa del formulario a SQL Server y vuelve a la tabla de la pantalla. Conviene abrir la solución y esta guía en paralelo.
 
 ## Dónde se demuestra cada punto del temario
@@ -12,6 +18,12 @@ El objetivo es mostrar cómo un producto pasa del formulario a SQL Server y vuel
 | Excepciones | `Try` intenta guardar, `Catch` conserva la entrada y explica el error, `Finally` vuelve a habilitar los controles. | [FrmProducto.Guardar](../src/Almacen.Escritorio/FrmProducto.vb) y [FrmInventario.EjecutarAsync](../src/Almacen.Escritorio/FrmInventario.vb) |
 | ADO.NET, conexión y pooling | La cadena se lee de configuración. Se crea un `SqlConnection` por operación. Con `Pooling=True`, al salir de `Using` la conexión queda disponible para reutilizarse. | [Configuración](../src/Almacen.Escritorio/App.config) y [ConexionSql](../src/Almacen.Datos/ConexionSql.vb) |
 | Seguridad y validación | Los valores van en `SqlParameter` tipados. La base exige código único, precio positivo y cantidades válidas. | [ReglasProducto](../src/Almacen.Negocio/ReglasProducto.vb), [repositorio](../src/Almacen.Datos/ProductoRepositorio.vb) y [tabla](../sql/Almacen.sql) |
+
+### Cómo demostrar la relación de categorías
+
+Abre [FrmProducto.vb](../src/Almacen.Escritorio/FrmProducto.vb) y busca `DisplayMember` y `ValueMember`. El usuario ve el nombre de la categoría. El programa guarda el número de esa categoría en `Productos.CategoriaId`. Abre [CategoriaRepositorio.vb](../src/Almacen.Datos/CategoriaRepositorio.vb) y muestra que `Renombrar` actualiza únicamente la tabla de categorías.
+
+En SSMS usa una consulta nueva para la demostración. **No ejecutes de nuevo el instalador**, porque reemplaza los productos y las categorías.
 
 ### Cómo funciona el CRUD
 
@@ -42,13 +54,17 @@ Para verificar los cambios desde SQL Server Management Studio, conecta a `.\SQLE
 
 ```sql
 USE [AlmacenCristian];
-SELECT p.Id, p.Codigo, p.Nombre, c.Nombre AS Categoria, p.Precio, p.Stock, p.StockMinimo, p.VersionFila
+SELECT p.Id, p.Codigo, p.Nombre, p.CategoriaId, c.Nombre AS Categoria, p.Precio, p.Stock, p.StockMinimo, p.VersionFila
 FROM dbo.Productos AS p
 INNER JOIN dbo.Categorias AS c ON c.Id = p.CategoriaId
 WHERE p.Codigo = N'DEMO-01';
 ```
 
 ## Preguntas para practicar
+
+**¿Es obligatorio escribir `_conexion.Crear()` en Visual Basic?** Es el método auxiliar que definimos en `ConexionSql.vb`. Construye el objeto cerrado. Cada operación usa `Open()` cuando necesita la base y `Using` libera los recursos al terminar.
+
+**¿Qué impide que un producto quede sin categoría?** La columna `CategoriaId` es obligatoria. La clave foránea impide asignar una categoría inexistente o borrar una que todavía está en uso.
 
 **¿Qué pasa si el nombre contiene una comilla?** El parámetro de tipo `NVarChar` lleva el nombre como dato. El texto de la consulta permanece igual.
 

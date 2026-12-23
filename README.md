@@ -2,6 +2,15 @@
 
 Proyecto de escritorio para el temario de **Cristian Primo Velásquez**. Usa Windows Forms, ADO.NET y SQL Server para administrar productos y categorías.
 
+## Estudiar el código desde cero
+
+Empieza por el **[temario de siete sesiones](docs/Temario.md)**. Incluye un mapa de los 17 archivos VB con el método que conviene buscar en cada uno.
+
+- [¿Por qué se repite `_conexion.Crear()`?](docs/05-Conexiones.md) explica qué hace cada línea al consultar la base.
+- [Categorías y productos](docs/04-Categorias.md) enseña a unir dos tablas a mano antes de escribir SQL.
+- [Glosario](docs/Glosario.md) traduce las palabras del editor a ejemplos concretos.
+- [Laboratorio y autoexamen](docs/07-Practica.md) y [guion de exposición](docs/Exposicion.md) permiten practicar la sustentación.
+
 ## Cómo abrirlo en tu PC
 
 > [!WARNING]
