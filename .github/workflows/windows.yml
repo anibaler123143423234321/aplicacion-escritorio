@@ -30,6 +30,10 @@ jobs:
           sqllocaldb start MSSQLLocalDB
           if ($LASTEXITCODE -ne 0) { throw 'No se pudo iniciar LocalDB' }
 
+      - name: Migrar dos veces una base del formato anterior y verificar sus datos
+        shell: powershell
+        run: ./pruebas/VerificarMigracion.ps1
+
       - name: Probar las reglas y el CRUD en AlmacenCristianPruebas
         run: ./pruebas/Almacen.Pruebas/bin/Release/net48/Almacen.Pruebas.exe --sql
 

@@ -11,11 +11,14 @@
     <Reference Include="System.Configuration" />
     <ProjectReference Include="..\Almacen.Entidades\Almacen.Entidades.vbproj" />
     <ProjectReference Include="..\Almacen.Negocio\Almacen.Negocio.vbproj" />
-    <Compile Update="FrmInventario.vb;FrmProducto.vb">
+    <Compile Update="FrmInventario.vb;FrmProducto.vb;FrmCategorias.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="FrmInventario.Designer.vb;FrmInventario.Estilo.vb">
       <DependentUpon>FrmInventario.vb</DependentUpon>
+    </Compile>
+    <Compile Update="FrmCategorias.Designer.vb">
+      <DependentUpon>FrmCategorias.vb</DependentUpon>
     </Compile>
     <Compile Update="FrmProducto.Designer.vb">
       <DependentUpon>FrmProducto.vb</DependentUpon>

@@ -17,8 +17,8 @@ Public Module ReglasProducto
         If producto.Nombre.Length = 0 OrElse producto.Nombre.Length > 100 Then
             Throw New ArgumentException("El nombre debe tener de 1 a 100 caracteres.", NameOf(producto.Nombre))
         End If
-        If producto.Categoria.Length = 0 OrElse producto.Categoria.Length > 50 Then
-            Throw New ArgumentException("La categoría debe tener de 1 a 50 caracteres.", NameOf(producto.Categoria))
+        If producto.CategoriaId <= 0 Then
+            Throw New ArgumentException("Selecciona una categoría.", NameOf(producto.CategoriaId))
         End If
         If producto.Precio <= 0D OrElse producto.Precio > PrecioMaximo OrElse
            Decimal.Round(producto.Precio, 2) <> producto.Precio Then
@@ -28,6 +28,14 @@ Public Module ReglasProducto
             Throw New ArgumentException("Las cantidades deben ser enteros de cero en adelante.", NameOf(producto.Stock))
         End If
     End Sub
+
+    Public Function ValidarNombreCategoria(nombre As String) As String
+        Dim valor = If(nombre, "").Trim()
+        If valor.Length = 0 OrElse valor.Length > 50 Then
+            Throw New ArgumentException("El nombre de la categoría debe tener de 1 a 50 caracteres.")
+        End If
+        Return valor
+    End Function
 
     Public Function EstadoStock(stock As Integer, minimo As Integer) As String
         If stock = 0 Then Return "Agotado"

@@ -11,6 +11,7 @@ Partial Class FrmInventario
         Me.pnlIcono = New Panel()
         Me.lblTitulo = New Label()
         Me.lblSubtitulo = New Label()
+        Me.btnCategorias = New Button()
         Me.btnNuevo = New Button()
         Me.panelTotales = New TableLayoutPanel()
         Me.pnlProductos = New Panel()
@@ -49,6 +50,7 @@ Partial Class FrmInventario
         Me.pnlCabecera.Controls.Add(Me.pnlIcono)
         Me.pnlCabecera.Controls.Add(Me.lblTitulo)
         Me.pnlCabecera.Controls.Add(Me.lblSubtitulo)
+        Me.pnlCabecera.Controls.Add(Me.btnCategorias)
         Me.pnlCabecera.Controls.Add(Me.btnNuevo)
         Me.pnlCabecera.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
         Me.pnlCabecera.BackColor = Color.FromArgb(18, 41, 62)
@@ -78,6 +80,19 @@ Partial Class FrmInventario
         Me.lblSubtitulo.Name = "lblSubtitulo"
         Me.lblSubtitulo.Size = New Size(400, 27)
         Me.lblSubtitulo.TabIndex = 2
+        ' btnCategorias
+        Me.btnCategorias.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        Me.btnCategorias.BackColor = Color.FromArgb(40, 68, 87)
+        Me.btnCategorias.ForeColor = Color.White
+        Me.btnCategorias.Font = New Font("Segoe UI", 10!, FontStyle.Bold)
+        Me.btnCategorias.FlatStyle = FlatStyle.Flat
+        Me.btnCategorias.FlatAppearance.BorderSize = 0
+        Me.btnCategorias.Cursor = Cursors.Hand
+        Me.btnCategorias.Text = "Categorías"
+        Me.btnCategorias.Location = New Point(744, 24)
+        Me.btnCategorias.Name = "btnCategorias"
+        Me.btnCategorias.Size = New Size(146, 44)
+        Me.btnCategorias.TabIndex = 4
         ' btnNuevo
         Me.btnNuevo.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         Me.btnNuevo.BackColor = Color.FromArgb(101, 228, 196)
@@ -402,6 +417,7 @@ Partial Class FrmInventario
     Friend WithEvents pnlIcono As Panel
     Friend WithEvents lblTitulo As Label
     Friend WithEvents lblSubtitulo As Label
+    Friend WithEvents btnCategorias As Button
     Friend WithEvents btnNuevo As Button
     Friend WithEvents panelTotales As TableLayoutPanel
     Friend WithEvents pnlProductos As Panel

@@ -40,6 +40,7 @@ Public Class FrmInventario
             _ocupado = True
             pnlLista.Enabled = False
             btnNuevo.Enabled = False
+            btnCategorias.Enabled = False
             UseWaitCursor = True
             Await operacion()
         Catch ex As Exception
@@ -49,6 +50,7 @@ Public Class FrmInventario
             UseWaitCursor = False
             pnlLista.Enabled = True
             btnNuevo.Enabled = _listo
+            btnCategorias.Enabled = _listo
             _ocupado = False
             ActualizarBotones()
         End Try
@@ -140,6 +142,13 @@ Public Class FrmInventario
         txtFiltro.Select()
     End Sub
 
+    Private Async Sub Categorias() Handles btnCategorias.Click
+        Using ventana As New FrmCategorias(_servicio)
+            ventana.ShowDialog(Me)
+        End Using
+        Await EjecutarAsync(Function() CargarAsync())
+    End Sub
+
     Private Async Sub Nuevo() Handles btnNuevo.Click
         Await AbrirEditorAsync(Nothing)
     End Sub
@@ -161,7 +170,11 @@ Public Class FrmInventario
 
     Private Async Function AbrirEditorAsync(original As Producto) As Task
         Using editor As New FrmProducto(_servicio, original)
-            If editor.ShowDialog(Me) <> DialogResult.OK Then Return
+            If editor.ShowDialog(Me) <> DialogResult.OK Then
+                ' El catálogo puede haber cambiado aunque se cancele el producto.
+                If editor.CatalogoAbierto Then Await EjecutarAsync(Function() CargarAsync())
+                Return
+            End If
             QuitarFiltros()
             Dim aviso = If(original Is Nothing, "Producto registrado.", "Cambios guardados.")
             Await EjecutarAsync(Function() CargarAsync(aviso, editor.IdGuardado))

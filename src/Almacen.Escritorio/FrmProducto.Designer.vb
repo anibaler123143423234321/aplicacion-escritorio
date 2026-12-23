@@ -12,7 +12,8 @@ Partial Class FrmProducto
         Me.lblCodigo = New Label()
         Me.txtCodigo = New TextBox()
         Me.lblCategoria = New Label()
-        Me.txtCategoria = New TextBox()
+        Me.cboCategoria = New ComboBox()
+        Me.btnCatalogo = New Button()
         Me.lblNombre = New Label()
         Me.txtNombre = New TextBox()
         Me.lblPrecio = New Label()
@@ -73,15 +74,25 @@ Partial Class FrmProducto
         Me.lblCategoria.Name = "lblCategoria"
         Me.lblCategoria.Size = New Size(254, 26)
         Me.lblCategoria.TabIndex = 3
-        ' txtCategoria
-        Me.txtCategoria.Font = New Font("Segoe UI", 12!, FontStyle.Regular)
-        Me.txtCategoria.BorderStyle = BorderStyle.FixedSingle
-        Me.txtCategoria.Location = New Point(252, 121)
-        Me.txtCategoria.Name = "txtCategoria"
-        Me.txtCategoria.Size = New Size(254, 30)
-        Me.txtCategoria.TabIndex = 4
-        Me.txtCategoria.MaxLength = 50
-        Me.txtCategoria.AccessibleName = "Categoría"
+        ' cboCategoria
+        Me.cboCategoria.Font = New Font("Segoe UI", 12!, FontStyle.Regular)
+        Me.cboCategoria.DropDownStyle = ComboBoxStyle.DropDownList
+        Me.cboCategoria.DropDownWidth = 375
+        Me.cboCategoria.Location = New Point(252, 121)
+        Me.cboCategoria.Name = "cboCategoria"
+        Me.cboCategoria.Size = New Size(206, 30)
+        Me.cboCategoria.TabIndex = 4
+        Me.cboCategoria.AccessibleName = "Categoría"
+        Me.btnCatalogo.Name = "btnCatalogo"
+        Me.btnCatalogo.AccessibleName = "Administrar categorías"
+        Me.btnCatalogo.Text = "…"
+        Me.btnCatalogo.Location = New Point(464, 118)
+        Me.btnCatalogo.Size = New Size(42, 34)
+        Me.btnCatalogo.TabIndex = 5
+        Me.btnCatalogo.BackColor = Color.FromArgb(227, 243, 239)
+        Me.btnCatalogo.ForeColor = Color.FromArgb(8, 119, 105)
+        Me.btnCatalogo.FlatStyle = FlatStyle.Flat
+        Me.btnCatalogo.FlatAppearance.BorderSize = 0
         ' lblNombre
         Me.lblNombre.ForeColor = Color.FromArgb(23, 47, 66)
         Me.lblNombre.Font = New Font("Segoe UI", 10!, FontStyle.Bold)
@@ -215,7 +226,8 @@ Partial Class FrmProducto
         Me.Controls.Add(Me.lblCodigo)
         Me.Controls.Add(Me.txtCodigo)
         Me.Controls.Add(Me.lblCategoria)
-        Me.Controls.Add(Me.txtCategoria)
+        Me.Controls.Add(Me.cboCategoria)
+        Me.Controls.Add(Me.btnCatalogo)
         Me.Controls.Add(Me.lblNombre)
         Me.Controls.Add(Me.txtNombre)
         Me.Controls.Add(Me.lblPrecio)
@@ -249,7 +261,8 @@ Partial Class FrmProducto
     Friend WithEvents lblCodigo As Label
     Friend WithEvents txtCodigo As TextBox
     Friend WithEvents lblCategoria As Label
-    Friend WithEvents txtCategoria As TextBox
+    Friend WithEvents cboCategoria As ComboBox
+    Friend WithEvents btnCatalogo As Button
     Friend WithEvents lblNombre As Label
     Friend WithEvents txtNombre As TextBox
     Friend WithEvents lblPrecio As Label
