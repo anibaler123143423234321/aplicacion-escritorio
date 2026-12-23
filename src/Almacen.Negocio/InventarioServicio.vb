@@ -15,10 +15,6 @@ Public NotInheritable Class InventarioServicio
         _categorias = New CategoriaRepositorio(cadena)
     End Sub
 
-    Public Sub PrepararLocalDB()
-        _productos.PrepararLocalDB()
-    End Sub
-
     Public Function Listar(Optional filtro As String = "", Optional soloBajo As Boolean = False) As DataTable
         filtro = If(filtro, "").Trim()
         If filtro.Length > 100 Then Throw New ArgumentException("La búsqueda admite hasta 100 caracteres.")

@@ -10,10 +10,9 @@ $ruta = Join-Path $temporal 'Almacen.Escritorio.exe'
 $archivo = "$ruta.config"
 [xml]$config = Get-Content -LiteralPath $archivo -Raw
 $entrada = $config.configuration.connectionStrings.add | Where-Object { $_.name -eq 'Almacen' }
-$preparar = $config.configuration.appSettings.add | Where-Object { $_.key -eq 'PrepararLocalDB' }
 $cadena = [System.Data.SqlClient.SqlConnectionStringBuilder]::new($entrada.connectionString)
 if ($cadena['Data Source'] -ne '.\SQLEXPRESS' -or $cadena['Initial Catalog'] -ne 'AlmacenCristian' -or
-    -not $cadena['Integrated Security'] -or $preparar.value -ne 'false') {
+    -not $cadena['Integrated Security']) {
     throw 'El paquete debe usar SQLEXPRESS, autenticación de Windows y la base ya instalada.'
 }
 $cadena['Data Source'] = '(localdb)\MSSQLLocalDB'

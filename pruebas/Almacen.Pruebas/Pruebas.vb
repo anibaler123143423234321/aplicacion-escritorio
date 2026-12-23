@@ -1,5 +1,4 @@
-﻿Imports System.Data.SqlClient
-Imports Almacen.Entidades
+﻿Imports Almacen.Entidades
 Imports Almacen.Negocio
 
 Friend Module Pruebas
@@ -74,17 +73,11 @@ Friend Module Pruebas
     Private Sub ProbarSql()
         ' Se reserva otra base para que las pruebas nunca cambien los productos del estudiante.
         Const servidor As String = "Data Source=(localdb)\MSSQLLocalDB;Integrated Security=True;Pooling=True;Connect Timeout=30;"
-        Const crear As String = "IF DB_ID(N'AlmacenCristianPruebas') IS NULL CREATE DATABASE [AlmacenCristianPruebas];"
-        Using conexion As New SqlConnection(servidor & "Initial Catalog=master"),
-              comando As New SqlCommand(crear, conexion)
-            conexion.Open()
-            comando.ExecuteNonQuery()
-        End Using
         Dim servicio As New InventarioServicio(servidor & "Initial Catalog=AlmacenCristianPruebas")
-        servicio.PrepararLocalDB()
-        Dim iniciales = servicio.Listar().Rows.Count
-        servicio.PrepararLocalDB()
-        Verificar(servicio.Listar().Rows.Count = iniciales, "instalación repetible")
+        Verificar(servicio.Listar().Rows.Count = 8, "ocho productos iniciales")
+        Verificar(servicio.ListarCategorias().Count = 4, "cuatro categorías iniciales")
+        Verificar(servicio.Listar("Conectividad").Rows.Count = 2, "dos productos de la misma categoría")
+        Verificar(servicio.Listar(soloBajo:=True).Rows.Count = 3, "tres productos por reponer")
 
         Dim codigo = "T-" & Guid.NewGuid().ToString("N").Substring(0, 12).ToUpperInvariant()
         Dim nombreCategoria = "Categoría " & codigo

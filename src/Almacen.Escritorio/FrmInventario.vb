@@ -22,16 +22,11 @@ Public Class FrmInventario
         txtFiltro.Select()
     End Sub
 
-    Private Async Function PrepararAsync() As Task
+    Private Sub ConfigurarServicio()
         Dim config = ConfigurationManager.ConnectionStrings("Almacen")
-        Dim instalar As Boolean
-        If config Is Nothing OrElse Not Boolean.TryParse(ConfigurationManager.AppSettings("PrepararLocalDB"), instalar) Then
-            Throw New ConfigurationErrorsException()
-        End If
-        Dim servicio As New InventarioServicio(config.ConnectionString)
-        If instalar Then Await Task.Run(Sub() servicio.PrepararLocalDB())
-        _servicio = servicio
-    End Function
+        If config Is Nothing Then Throw New ConfigurationErrorsException()
+        _servicio = New InventarioServicio(config.ConnectionString)
+    End Sub
 
     ' El bloque Finally reactiva la interfaz incluso después de un error de conexión.
     Private Async Function EjecutarAsync(operacion As Func(Of Task)) As Task
@@ -59,7 +54,7 @@ Public Class FrmInventario
     Private Async Function CargarAsync(Optional aviso As String = "", Optional seleccionar As Integer = 0) As Task
         _listo = False
         lblEstado.Text = "Consultando productos…"
-        If _servicio Is Nothing Then Await PrepararAsync()
+        If _servicio Is Nothing Then ConfigurarServicio()
         Dim filtro = txtFiltro.Text
         Dim bajo = chkBajo.Checked
         Dim tabla = Await Task.Run(Function() _servicio.Listar(filtro, bajo))

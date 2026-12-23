@@ -6,12 +6,12 @@ El objetivo es mostrar cómo un producto pasa del formulario a SQL Server y vuel
 
 | Tema | Qué mostrar | Código |
 | --- | --- | --- |
-| Visual Studio, Windows Forms y arquitectura en capas | El explorador de la solución, los dos formularios y las referencias entre proyectos. | [Solución](../Almacen.sln) y [punto de entrada](../src/Almacen.Escritorio/Programa.vb) |
+| Visual Studio, Windows Forms y arquitectura en capas | El explorador de la solución, los tres formularios y las referencias entre proyectos. | [Solución](../Almacen.sln) y [punto de entrada](../src/Almacen.Escritorio/Programa.vb) |
 | Controles y eventos | `TextBox`, `Button`, `CheckBox`, `DataGridView`, eventos `Click`, `KeyDown`, `CellDoubleClick` y `Shown`. | [FrmInventario](../src/Almacen.Escritorio/FrmInventario.vb) y [diseñador](../src/Almacen.Escritorio/FrmInventario.Designer.vb) |
 | Clases y encapsulamiento | El constructor de `Producto` normaliza el código y sus propiedades son de solo lectura. El repositorio mantiene la conexión fuera de los formularios. | [Producto](../src/Almacen.Entidades/Producto.vb) y [servicio](../src/Almacen.Negocio/InventarioServicio.vb) |
 | Excepciones | `Try` intenta guardar, `Catch` conserva la entrada y explica el error, `Finally` vuelve a habilitar los controles. | [FrmProducto.Guardar](../src/Almacen.Escritorio/FrmProducto.vb) y [FrmInventario.EjecutarAsync](../src/Almacen.Escritorio/FrmInventario.vb) |
 | ADO.NET, conexión y pooling | La cadena se lee de configuración. Se crea un `SqlConnection` por operación. Con `Pooling=True`, al salir de `Using` la conexión queda disponible para reutilizarse. | [Configuración](../src/Almacen.Escritorio/App.config) y [ConexionSql](../src/Almacen.Datos/ConexionSql.vb) |
-| Seguridad y validación | Los valores van en `SqlParameter` tipados. La base exige código único, precio positivo y cantidades válidas. | [ReglasProducto](../src/Almacen.Negocio/ReglasProducto.vb), [repositorio](../src/Almacen.Datos/ProductoRepositorio.vb) y [tabla](../sql/02_Productos.sql) |
+| Seguridad y validación | Los valores van en `SqlParameter` tipados. La base exige código único, precio positivo y cantidades válidas. | [ReglasProducto](../src/Almacen.Negocio/ReglasProducto.vb), [repositorio](../src/Almacen.Datos/ProductoRepositorio.vb) y [tabla](../sql/Almacen.sql) |
 
 ### Cómo funciona el CRUD
 
@@ -42,9 +42,10 @@ Para verificar los cambios desde SQL Server Management Studio, conecta a `.\SQLE
 
 ```sql
 USE [AlmacenCristian];
-SELECT Id, Codigo, Nombre, Categoria, Precio, Stock, StockMinimo, VersionFila
-FROM dbo.Productos
-WHERE Codigo = N'DEMO-01';
+SELECT p.Id, p.Codigo, p.Nombre, c.Nombre AS Categoria, p.Precio, p.Stock, p.StockMinimo, p.VersionFila
+FROM dbo.Productos AS p
+INNER JOIN dbo.Categorias AS c ON c.Id = p.CategoriaId
+WHERE p.Codigo = N'DEMO-01';
 ```
 
 ## Preguntas para practicar

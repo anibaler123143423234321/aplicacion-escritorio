@@ -9,10 +9,6 @@ Public NotInheritable Class ProductoRepositorio
         _conexion = New ConexionSql(cadena)
     End Sub
 
-    Public Sub PrepararLocalDB()
-        _conexion.PrepararLocalDB()
-    End Sub
-
     Public Function Listar(filtro As String, soloBajo As Boolean) As DataTable
         ' CHARINDEX interpreta %, _ y [ como parte del texto buscado.
         Const sql As String =
